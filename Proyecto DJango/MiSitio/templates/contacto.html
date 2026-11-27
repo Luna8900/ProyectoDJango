@@ -1,0 +1,116 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Comercio Albino</title>
+    <link rel="stylesheet" href="{% static 'css/estilos.css' %}">
+    <link rel="icon" href="{% static 'imagenes/icono.png' %}">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+
+<body>
+
+<!-- HEADER -->
+<header class="header">
+
+<div class="logo">
+<img src="{% static 'imagenes/icono.png' %}" alt="Logo Comercio Albino" class="icono">
+<h1>Comercio Albino</h1>
+</div>
+
+<nav class="menu">
+<a href="{% url 'index' %}">Inicio</a>
+<a href="{% url 'productos' %}">Productos</a>
+<a href="{% url 'promociones' %}">Promociones</a>
+<a href="{% url 'contacto' %}">Contacto</a>
+<a href="{% url 'sesion' %}">Iniciar Sesión</a>
+</nav>
+
+</header>
+
+<!-- TITULO -->
+<section class="titulo-pagina">
+<h2>Contacto</h2>
+<p>Ponte en contacto con nosotros para dudas, pedidos o información.</p>
+</section>
+
+<!-- CONTENIDO -->
+<section class="contacto-contenedor">
+
+<!-- FORMULARIO -->
+<div class="contacto-form">
+<form class="formulario" method="post">
+{% csrf_token %}
+
+<h3>Envíanos un mensaje</h3>
+
+<input type="text" name="nombre" placeholder="Ej: Luna Lunera" required>
+
+<input type="email" name="correo" placeholder="Ej: correo@gmail.com" required>
+
+<input type="tel" name="telefono" placeholder="Teléfono (opcional)">
+
+<select name="motivo" required>
+<option value="">Motivo del mensaje</option>
+<option>Consulta</option>
+<option>Pedido</option>
+<option>Soporte</option>
+</select>
+
+<textarea name="mensaje" placeholder="Escribe tu mensaje..." rows="5" required></textarea>
+
+<button type="submit">Enviar mensaje</button>
+
+{% if enviado %}
+<p>Mensaje enviado correctamente ✅</p>
+{% endif %}
+
+</form>
+</div>
+
+<!-- INFO -->
+<div class="contacto-info">
+
+<h3>Propietaria</h3>
+<img src="{% static 'imagenes/duena.jpg' %}" alt="Dueña" class="foto-duena">
+
+<p><strong>Nombre:</strong> María Nieves Hernández Hernández</p>
+<p>Atención personalizada y confianza para nuestros clientes.</p>
+
+<h3><strong>Ubicación</strong></h3>
+<p>
+Av. Juárez 204, Zona Centro<br>
+Cdad. Mante, Tamaulipas<br>
+Nos encontramos enfrente de la Neveria Michoacana <br>o afuera de la Farmacia Benavides de la <strong>Plaza Principal</strong>
+</p>
+
+<a href="https://www.google.com/maps/search/?api=1&query=Av+Juarez+204+Cdad+Mante+Tamaulipas" target="_blank" class="btn-mapa">
+Ver en Google Maps
+</a>
+</div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+<p>© 2026 Comercio Albino</p>
+<p>Variedad y novedades para tu día a día</p>
+<p>Ciudad Mante, Tamaulipas</p>
+<p>Contacto: comercioalbino23@gmail.com</p>
+</footer>
+
+<script>
+let usuario = localStorage.getItem("usuario");
+
+if(usuario){
+    let linkSesion = document.querySelector("a[href*='sesion']");
+
+    if(linkSesion){
+        linkSesion.textContent = "Mi Perfil";
+        linkSesion.href = "{% url 'perfil' %}";
+    }
+}
+</script>
+{% include 'whatsapp.html' %}
+</body>
+</html>

@@ -1,0 +1,154 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Mi Perfil - Comercio Albino</title>
+<link rel="stylesheet" href="{% static 'css/estilos.css' %}">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+
+<body>
+
+<header class="header">
+<div class="logo">
+<img src="{% static 'imagenes/icono.png' %}" class="icono">
+<h1>Comercio Albino</h1>
+</div>
+
+<nav class="menu">
+<a href="{% url 'index' %}">Inicio</a>
+<a href="{% url 'productos' %}">Productos</a>
+<a href="{% url 'promociones' %}">Promociones</a>
+<a href="{% url 'contacto' %}">Contacto</a>
+<a href="{% url 'perfil' %}">Mi Perfil</a>
+</nav>
+</header>
+
+<section class="perfil">
+
+<h2>Mi Perfil 👤</h2>
+
+<div class="perfil-grid">
+
+<!-- INFO USUARIO -->
+<div class="card-perfil">
+<img src="{% static 'imagenes/usuario.jpg' %}" class="foto-perfil">
+
+<p><strong>Correo:</strong> <span id="correo"></span></p>
+<p><strong>Nombre:</strong> Usuario</p>
+<p><strong>Tipo:</strong> Cliente</p>
+
+<button onclick="cerrarSesion()">Cerrar sesión</button>
+</div>
+
+<!-- CARRITO -->
+<div class="card-perfil">
+<h3>Mi carrito 🛒</h3>
+
+<ul class="lista" id="lista-carrito"></ul>
+
+<div id="total-container"></div>
+
+<a href="{% url 'pago' %}" id="btn-pagar" style="display:none;">
+<button>Pagar con tarjeta 💳</button>
+</a>
+
+<button onclick="vaciarCarrito()" class="btn-vaciar">
+Vaciar carrito 🗑️
+</button>
+
+</div>
+
+<!-- COMPRAS REALIZADAS -->
+<div class="card-perfil">
+<h3>Mis compras realizadas ✅</h3>
+
+<ul class="lista" id="lista-pagadas"></ul>
+</div>
+
+<!-- CONFIGURACIÓN -->
+<div class="card-perfil">
+<h3>Configuración ⚙️</h3>
+<button class="btn-sec">Editar perfil</button>
+<button class="btn-sec">Cambiar contraseña</button>
+</div>
+
+</div>
+
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+<p>© 2026 Comercio Albino</p>
+<p>Variedad y novedades para tu día a día</p>
+<p>Ciudad Mante, Tamaulipas</p>
+<p>Contacto: comercioalbino23@gmail.com</p>
+</footer>
+
+<script>
+let usuario = localStorage.getItem("usuario");
+let listaCarrito = document.getElementById("lista-carrito");
+let listaPagadas = document.getElementById("lista-pagadas");
+let totalContainer = document.getElementById("total-container");
+
+if(!usuario){
+    window.location.href = "{% url 'sesion' %}";
+}else{
+    document.getElementById("correo").textContent = usuario;
+
+    fetch("{% url 'mis_compras' %}?correo=" + encodeURIComponent(usuario))
+        .then(r => r.json())
+        .then(data => {
+            let carrito = data.compras.filter(c => !c.pagada);
+            let pagadas = data.compras.filter(c => c.pagada);
+
+            // CARRITO
+            if(carrito.length === 0){
+                listaCarrito.innerHTML = "<li>Tu carrito está vacío 🛒</li>";
+            }else{
+                let total = 0;
+                carrito.forEach(item => {
+                    let li = document.createElement("li");
+                    li.textContent = `🛒 ${item.producto} - $${item.precio}`;
+                    listaCarrito.appendChild(li);
+                    total += item.precio;
+                });
+                totalContainer.innerHTML = `<h3>Total: $${total}</h3>`;
+                document.getElementById("btn-pagar").style.display = "inline-block";
+            }
+
+            // COMPRAS REALIZADAS
+            if(pagadas.length === 0){
+                listaPagadas.innerHTML = "<li>Aún no has pagado ninguna compra</li>";
+            }else{
+                pagadas.forEach(item => {
+                    let li = document.createElement("li");
+                    li.textContent = `✔ ${item.producto} - $${item.precio} (Folio ${item.folio} · ${item.fecha})`;
+                    listaPagadas.appendChild(li);
+                });
+            }
+        });
+}
+
+function vaciarCarrito(){
+    fetch("{% url 'vaciar_compras' %}", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "X-CSRFToken": "{{ csrf_token }}"
+        },
+        body: JSON.stringify({ correo: usuario })
+    }).then(() => location.reload());
+}
+
+function cerrarSesion(){
+    localStorage.removeItem("usuario");
+    window.location.href = "{% url 'sesion' %}";
+}
+</script>
+
+{% include 'whatsapp.html' %}
+
+</body>
+</html>

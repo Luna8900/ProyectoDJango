@@ -1,0 +1,158 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Comercio Albino</title>
+    <link rel="stylesheet" href="{% static 'css/estilos.css' %}">
+    <link rel="icon" href="{% static 'imagenes/icono.png' %}">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body>
+<!-- HEADER -->
+<header class="header">
+
+<div class="logo">
+<img src="{% static 'imagenes/icono.png' %}" alt="Logo Comercio Albino" class="icono">
+<h1>Comercio Albino</h1>
+</div>
+
+<nav class="menu">
+<a href="{% url 'index' %}">Inicio</a>
+<a href="{% url 'productos' %}">Productos</a>
+<a href="{% url 'promociones' %}">Promociones</a>
+<a href="{% url 'contacto' %}">Contacto</a>
+<a href="{% url 'sesion' %}">Iniciar Sesión</a>
+</nav>
+</header>
+
+<!-- TITULO -->
+<section class="titulo-pagina">
+
+<h2>Nuestros Productos</h2>
+
+<p>
+En Comercio Albino ofrecemos artículos prácticos y accesibles para el hogar,
+accesorios personales, electrónicos y productos para niños, todo a precios económicos
+y con buena calidad para el uso diario.
+</p>
+
+</section>
+
+<!-- PRODUCTOS (desde la base de datos) -->
+<section class="productos-catalogo">
+
+{% for categoria, lista in grupos %}
+<h3>{{ categoria }}</h3>
+<div class="grid-productos">
+        {% for p in lista %}
+    <article class="card">
+        <img src="{% static p.imagen %}" alt="{{ p.nombre }}">
+        <h4>{{ p.nombre }}</h4>
+        <p>{{ p.descripcion }}</p>
+        <span class="precio">${{ p.precio }}</span>
+        <p>
+            {% if p.stock > 0 %}
+                Disponibles: {{ p.stock }}
+            {% else %}
+                ❌ Agotado
+            {% endif %}
+        </p>
+        <button class="btn-comp" data-id="{{ p.id }}" {% if p.stock == 0 %}disabled{% endif %}>Comprar</button>
+       <a href="https://wa.me/528312542533?text=Hola%2C%20me%20interesa%3A%20{{ p.nombre|urlencode }}" target="_blank" style="display:block; background:#25D366; color:white; text-align:center; padding:10px; text-decoration:none; font-weight:bold;">💬 Preguntar por WhatsApp</a>
+    </article>
+    {% endfor %}
+</div>
+{% endfor %}
+
+<button id="btn-arriba" onclick="irArriba()">⬆</button>
+
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+<p>© 2026 Comercio Albino</p>
+<p>Variedad y novedades para tu día a día</p>
+<p>Ciudad Mante, Tamaulipas</p>
+<p>Contacto: comercioalbino23@gmail.com</p>
+</footer>
+
+<script>
+const botones = document.querySelectorAll(".btn-comp");
+
+botones.forEach(boton => {
+    boton.addEventListener("click", function(){
+
+        let usuario = localStorage.getItem("usuario");
+
+        if(!usuario){
+            alert("Inicia sesión para agregar productos al carrito 🛒");
+            window.location.href = "{% url 'sesion' %}";
+            return;
+        }
+
+        let id = this.dataset.id;
+        let card = this.closest(".card");
+        let nombre = card.querySelector("h4").textContent;
+        let precio = parseInt(card.querySelector(".precio").textContent.replace("$",""));
+
+        fetch("{% url 'agregar_compra' %}", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "X-CSRFToken": "{{ csrf_token }}"
+            },
+            body: JSON.stringify({
+                correo: usuario,
+                producto_id: id,
+                producto: nombre,
+                precio: precio
+            })
+        })
+        .then(r => r.json())
+        .then(data => {
+            if(data.ok){
+                alert(nombre + " agregado al carrito 🛒\nPuedes pagarlo desde tu perfil.");
+            }else{
+                alert(data.mensaje || "No se pudo agregar al carrito");
+            }
+        });
+    });
+});
+</script>
+
+<script>
+let usuarioMenu = localStorage.getItem("usuario");
+
+if(usuarioMenu){
+    let linkSesion = document.querySelector("a[href*='sesion']");
+
+    if(linkSesion){
+        linkSesion.textContent = "Mi Perfil";
+        linkSesion.href = "{% url 'perfil' %}";
+    }
+}
+</script>
+
+<script>
+window.onscroll = function(){
+    let boton = document.getElementById("btn-arriba");
+    if(document.documentElement.scrollTop > 200){
+        boton.style.display = "block";
+    }else{
+        boton.style.display = "none";
+    }
+}
+
+function irArriba(){
+    window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+    });
+}
+</script>
+
+{% include 'whatsapp.html' %}
+
+</body>
+</html>

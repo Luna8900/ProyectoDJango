@@ -1,0 +1,187 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Comercio Albino</title>
+    <link rel="stylesheet" href="{% static 'css/estilos.css' %}">
+    <link rel="icon" href="{% static 'imagenes/icono.png' %}">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body>
+    <!-- HEADER -->
+<header class="header">
+
+<div class="logo">
+<img src="{% static 'imagenes/icono.png' %}" alt="Logo Comercio Albino" class="icono">
+<h1>Comercio Albino</h1>
+</div>
+
+<nav class="menu">
+<a href="{% url 'index' %}">Inicio</a>
+<a href="{% url 'productos' %}">Productos</a>
+<a href="{% url 'promociones' %}">Promociones</a>
+<a href="{% url 'contacto' %}">Contacto</a>
+<a href="{% url 'sesion' %}">Iniciar Sesión</a>
+</nav>
+</header>
+
+<!-- TITULO -->
+<section class="titulo-pagina">
+<h2>Promociones</h2>
+<p>Aprovecha nuestras mejores ofertas y descuentos especiales.</p>
+</section>
+
+<!-- PROMOCIONES -->
+<section class="seccion-promos">
+<div class="grid-productos">
+
+<article class="card promo">
+<img src="{% static 'imagenes/gorras.webp' %}">
+<h4>Gorras</h4>
+<p class="precio-anterior">$120</p>
+<span class="precio">$105</span>
+<span class="descuento">-12%</span>
+<button onclick="comprar('Gorras', 105)" class="btn-compra">Comprar</button>
+</article>
+
+<article class="card promo">
+<img src="{% static 'imagenes/invierno.png' %}">
+<h4>Guantes</h4>
+<p class="precio-anterior">$150</p>
+<span class="precio">$132</span>
+<span class="descuento">-12%</span>
+<button onclick="comprar('Guantes', 132)" class="btn-compra">Comprar</button>
+</article>
+
+<article class="card promo">
+<img src="{% static 'imagenes/fundauniversal.jpg' %}">
+<h4>Fundas para celular</h4>
+<p class="precio-anterior">$160</p>
+<span class="precio">$140</span>
+<span class="descuento">-12%</span>
+<button onclick="comprar('Fundas para celular', 140)" class="btn-compra">Comprar</button>
+</article>
+
+<article class="card promo">
+<img src="{% static 'imagenes/control.jpg' %}">
+<h4>Controles universales</h4>
+<p class="precio-anterior">$120</p>
+<span class="precio">$105</span>
+<span class="descuento">-12%</span>
+<button onclick="comprar('Controles universales', 105)" class="btn-compra">Comprar</button>
+</article>
+
+<article class="card promo">
+<img src="{% static 'imagenes/extension.jpg' %}">
+<h4>Extensión Eléctrica</h4>
+<p class="precio-anterior">$150</p>
+<span class="precio">$130</span>
+<span class="descuento">-13%</span>
+<button onclick="comprar('Extensión Eléctrica', 130)" class="btn-compra">Comprar</button>
+</article>
+
+<article class="card promo">
+<img src="{% static 'imagenes/audiblu.webp' %}">
+<h4>Audífonos Bluetooth</h4>
+<p class="precio-anterior">$150</p>
+<span class="precio">$128</span>
+<span class="descuento">-15%</span>
+<button onclick="comprar('Audífonos Bluetooth', 128)" class="btn-compra">Comprar</button>
+</article>
+
+<article class="card promo">
+<img src="{% static 'imagenes/lamparas.png' %}">
+<h4>Lámparas Minera</h4>
+<p class="precio-anterior">$200</p>
+<span class="precio">$170</span>
+<span class="descuento">-15%</span>
+<button onclick="comprar('Lámparas Minera', 170)" class="btn-compra">Comprar</button>
+</article>
+
+<article class="card promo">
+<img src="{% static 'imagenes/linterna.jpg' %}">
+<h4>Linterna recargable</h4>
+<p class="precio-anterior">$150</p>
+<span class="precio">$130</span>
+<span class="descuento">-13%</span>
+<button onclick="comprar('Linterna recargable', 130)" class="btn-compra">Comprar</button>
+</article>
+
+<article class="card promo">
+<img src="{% static 'imagenes/carros.jpg' %}">
+<h4>Carros</h4>
+<p class="precio-anterior">$250</p>
+<span class="precio">$215</span>
+<span class="descuento">-14%</span>
+<button onclick="comprar('Carros', 215)" class="btn-compra">Comprar</button>
+</article>
+
+<article class="card promo">
+<img src="{% static 'imagenes/motos.webp' %}">
+<h4>Motos</h4>
+<p class="precio-anterior">$250</p>
+<span class="precio">$220</span>
+<span class="descuento">-12%</span>
+<button onclick="comprar('Motos', 220)" class="btn-compra">Comprar</button>
+</article>
+</div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+<p>© 2026 Comercio Albino</p>
+<p>Variedad y novedades para tu día a día</p>
+<p>Ciudad Mante, Tamaulipas</p>
+<p>Contacto: comercioalbino23@gmail.com</p>
+</footer>
+
+<script>
+let usuario = localStorage.getItem("usuario");
+
+let menu = document.querySelector(".menu");
+
+if(usuario){
+    let linkSesion = document.querySelector("a[href*='sesion']");
+    
+    if(linkSesion){
+        linkSesion.textContent = "Mi Perfil";
+        linkSesion.href = "{% url 'perfil' %}";
+    }
+}
+</script>
+
+<script>
+
+function comprar(producto, precio){
+    let usuario = localStorage.getItem("usuario");
+
+    if(!usuario){
+        alert("Inicia sesión para agregar productos al carrito 🛒");
+        window.location.href = "{% url 'sesion' %}";
+        return;
+    }
+
+    fetch("{% url 'agregar_compra' %}", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "X-CSRFToken": "{{ csrf_token }}"
+        },
+        body: JSON.stringify({
+            correo: usuario,
+            producto: producto,
+            precio: precio
+        })
+    })
+    .then(r => r.json())
+    .then(data => {
+        if(data.ok){
+            alert("Agregado al carrito 🛒\nPuedes pagarlo desde tu perfil.");
+        }else{
+            alert(data.mensaje || "No se pudo agregar al carrito");
+        }
+    });
+}
+</script>
+{% include 'whatsapp.html' %}

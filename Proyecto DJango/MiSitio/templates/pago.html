@@ -1,0 +1,215 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Pago - Comercio Albino</title>
+<link rel="stylesheet" href="{% static 'css/estilos.css' %}">
+<link rel="icon" href="{% static 'imagenes/icono.png' %}">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+
+<body>
+
+<header class="header">
+<div class="logo">
+<img src="{% static 'imagenes/icono.png' %}" class="icono">
+<h1>Comercio Albino</h1>
+</div>
+
+<nav class="menu">
+<a href="{% url 'index' %}">Inicio</a>
+<a href="{% url 'productos' %}">Productos</a>
+<a href="{% url 'promociones' %}">Promociones</a>
+<a href="{% url 'contacto' %}">Contacto</a>
+<a href="{% url 'perfil' %}">Mi Perfil</a>
+</nav>
+</header>
+
+<section class="perfil">
+
+<h2>Pagar mi compra 💳</h2>
+
+<div class="perfil-grid">
+
+<!-- RESUMEN -->
+<div class="card-perfil" id="bloque-resumen">
+<h3>Resumen del pedido</h3>
+<ul class="lista" id="lista-resumen"></ul>
+<h3 id="total-resumen"></h3>
+</div>
+
+<!-- FORMULARIO DE TARJETA -->
+<div class="card-perfil" id="bloque-tarjeta">
+<h3>Datos de la tarjeta</h3>
+<p style="font-size:0.9em;">🔒 Pago simulado para práctica escolar. No se cobra ni se guarda tu tarjeta.<br>
+Para probar usa: <strong>4242 4242 4242 4242</strong>, vencimiento a futuro y cualquier CVV.</p>
+
+<form id="form-pago" autocomplete="off">
+<input type="text" id="titular" placeholder="Nombre del titular" required>
+<input type="text" id="numero" placeholder="Número de tarjeta" inputmode="numeric" maxlength="19" required>
+<input type="text" id="vence" placeholder="Vencimiento (MM/AA)" inputmode="numeric" maxlength="5" required>
+<input type="password" id="cvv" placeholder="CVV" inputmode="numeric" maxlength="4" required>
+<button type="submit">Pagar ahora</button>
+</form>
+</div>
+
+<!-- TICKET -->
+<div class="card-perfil" id="bloque-ticket" style="display:none;">
+<h3>✅ Pago aprobado</h3>
+<p>¡Gracias por tu compra! También te enviamos el comprobante a tu correo.</p>
+<hr>
+<p><strong>Comercio Albino</strong><br>Ciudad Mante, Tamaulipas</p>
+<p><strong>Folio:</strong> <span id="t-folio"></span></p>
+<p><strong>Fecha:</strong> <span id="t-fecha"></span></p>
+<p><strong>Cliente:</strong> <span id="t-correo"></span></p>
+<p><strong>Método de pago:</strong> <span id="t-metodo"></span></p>
+<ul class="lista" id="t-productos"></ul>
+<h3 id="t-total"></h3>
+<hr>
+<button onclick="window.print()">🖨️ Imprimir ticket</button>
+<a href="{% url 'productos' %}"><button>Seguir comprando</button></a>
+<a href="{% url 'perfil' %}"><button>Ver mis compras</button></a>
+</div>
+
+</div>
+
+</section>
+
+<footer class="footer">
+<p>© 2026 Comercio Albino</p>
+<p>Variedad y novedades para tu día a día</p>
+<p>Ciudad Mante, Tamaulipas</p>
+<p>Contacto: comercioalbino23@gmail.com</p>
+</footer>
+
+<script>
+let usuario = localStorage.getItem("usuario");
+
+if(!usuario){
+    window.location.href = "{% url 'sesion' %}";
+}
+
+let listaResumen = document.getElementById("lista-resumen");
+let totalResumen = document.getElementById("total-resumen");
+let bloqueTarjeta = document.getElementById("bloque-tarjeta");
+
+// Cargar el carrito desde la base de datos
+fetch("{% url 'mis_compras' %}?correo=" + encodeURIComponent(usuario))
+    .then(r => r.json())
+    .then(data => {
+        let carrito = data.compras.filter(c => !c.pagada);
+
+        if(carrito.length === 0){
+            listaResumen.innerHTML = "<li>Tu carrito está vacío 🛒</li>";
+            bloqueTarjeta.style.display = "none";
+            return;
+        }
+
+        let total = 0;
+        carrito.forEach(item => {
+            let li = document.createElement("li");
+            li.textContent = `${item.producto} - $${item.precio}`;
+            listaResumen.appendChild(li);
+            total += item.precio;
+        });
+        totalResumen.textContent = "Total: $" + total;
+    });
+
+// Dar formato al número y a la fecha mientras se escribe
+let numero = document.getElementById("numero");
+let vence = document.getElementById("vence");
+
+numero.addEventListener("input", () => {
+    let d = numero.value.replace(/\D/g, "").slice(0, 16);
+    numero.value = d.replace(/(.{4})/g, "$1 ").trim();
+});
+
+vence.addEventListener("input", () => {
+    let d = vence.value.replace(/\D/g, "").slice(0, 4);
+    vence.value = d.length > 2 ? d.slice(0, 2) + "/" + d.slice(2) : d;
+});
+
+// Validar que el número de tarjeta sea válido (algoritmo de Luhn)
+function luhn(num){
+    let suma = 0;
+    let alterno = false;
+    for(let i = num.length - 1; i >= 0; i--){
+        let n = parseInt(num[i]);
+        if(alterno){
+            n *= 2;
+            if(n > 9) n -= 9;
+        }
+        suma += n;
+        alterno = !alterno;
+    }
+    return suma % 10 === 0;
+}
+
+document.getElementById("form-pago").addEventListener("submit", function(e){
+    e.preventDefault();
+
+    let digitos = numero.value.replace(/\D/g, "");
+    let cvv = document.getElementById("cvv").value;
+    let partes = vence.value.split("/");
+    let mes = parseInt(partes[0]);
+    let anio = 2000 + parseInt(partes[1]);
+    let hoy = new Date();
+
+    if(digitos.length < 13 || !luhn(digitos)){
+        alert("El número de tarjeta no es válido ❌");
+        return;
+    }
+    if(!mes || mes < 1 || mes > 12 || !anio ||
+       anio < hoy.getFullYear() || (anio === hoy.getFullYear() && mes < hoy.getMonth() + 1)){
+        alert("La fecha de vencimiento no es válida o la tarjeta está vencida ❌");
+        return;
+    }
+    if(cvv.length < 3){
+        alert("El CVV no es válido ❌");
+        return;
+    }
+
+    // Solo se envían los últimos 4 dígitos, nunca el número completo
+    fetch("{% url 'procesar_pago' %}", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "X-CSRFToken": "{{ csrf_token }}"
+        },
+        body: JSON.stringify({
+            correo: usuario,
+            ultimos4: digitos.slice(-4)
+        })
+    })
+    .then(r => r.json())
+    .then(data => {
+        if(!data.ok){
+            alert(data.mensaje || "No se pudo procesar el pago ❌");
+            return;
+        }
+
+        document.getElementById("bloque-resumen").style.display = "none";
+        bloqueTarjeta.style.display = "none";
+        document.getElementById("bloque-ticket").style.display = "block";
+
+        document.getElementById("t-folio").textContent = data.folio;
+        document.getElementById("t-fecha").textContent = data.fecha;
+        document.getElementById("t-correo").textContent = usuario;
+        document.getElementById("t-metodo").textContent = data.metodo;
+        document.getElementById("t-total").textContent = "Total pagado: $" + data.total;
+
+        let lista = document.getElementById("t-productos");
+        data.productos.forEach(p => {
+            let li = document.createElement("li");
+            li.textContent = `${p.producto} - $${p.precio}`;
+            lista.appendChild(li);
+        });
+    });
+});
+</script>
+
+{% include 'whatsapp.html' %}
+
+</body>
+</html>

@@ -1,0 +1,162 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Comercio Albino</title>
+    <link rel="stylesheet" href="{% static 'css/estilos.css' %}">
+    <link rel="icon" href="{% static 'imagenes/icono.png' %}">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+    <div class="logo">
+        <img src="{% static 'imagenes/icono.png' %}" alt="Logo Comercio Albino" class="icono">
+        <h1>Comercio Albino</h1>
+    </div>
+
+    <nav class="menu">
+        <a href="{% url 'index' %}">Inicio</a>
+        <a href="{% url 'productos' %}">Productos</a>
+        <a href="{% url 'promociones' %}">Promociones</a>
+        <a href="{% url 'contacto' %}">Contacto</a>
+        <a href="{% url 'sesion' %}">Iniciar Sesión</a>
+        
+    </nav>
+</header>
+
+<!-- CARRUSEL -->
+<section class="slider">
+
+    <button class="btn prev" onclick="moverSlide(-1)">❮</button>
+
+    <img src="{% static 'imagenes/productos.jpeg' %}" class="slide activo" alt="produuctos">
+    <img src="{% static 'imagenes/comer.jpg' %}" class="slide" alt="comer">
+    <img src="{% static 'imagenes/cosas.jpg' %}" class="slide" alt="cosas">
+    <img src="{% static 'imagenes/progor.jpg' %}" class="slide" alt="progror">
+    <img src="{% static 'imagenes/capuca.jpg' %}" class="slide" alt="capuca">
+    <img src="{% static 'imagenes/varie.jpg' %}" class="slide" alt="varie">
+
+    <button class="btn next" onclick="moverSlide(1)">❯</button>
+
+    <div class="slider-texto">
+        <h2>Variedad que se adapta a tu estilo</h2>
+        <p>Artículos útiles, modernos y accesibles para toda ocasión</p>
+    </div>
+
+</section>
+
+<!-- SOBRE LA TIENDA -->
+<section class="info-tienda">
+
+<h2>Sobre Comercio Albino</h2>
+
+<p>
+Comercio Albino ofrece una gran variedad de productos útiles para el hogar,
+accesorios personales y artículos electrónicos a precios accesibles.
+</p>
+
+<p>
+Nuestro objetivo es brindar productos prácticos y económicos
+para el día a día de nuestros clientes.
+</p>
+
+</section>
+
+<!-- PRODUCTOS DESTACADOS -->
+<main class="productos">
+
+<h2>Productos Destacados</h2>
+
+<div class="grid-productos">
+
+<article class="card">
+<img src="{% static 'imagenes/gorras.webp' %}" alt="Gorras">
+<h3>Gorras</h3>
+<p>Ideal para uso diario, cuenta con diferentes diseños.</p>
+</article>
+
+<article class="card">
+<img src="{% static 'imagenes/fundauniversal.jpg' %}" alt="Fundas">
+<h3>Fundas para celular</h3>
+<p>Fundas modernas para diferentes modelos.</p>
+</article>
+
+<article class="card">
+<img src="{% static 'imagenes/lamparas.png' %}" alt="Lámparas">
+<h3>Iluminación recargable</h3>
+<p>Lámparas ideales para el hogar o trabajo.</p>
+</article>
+
+<article class="card">
+<img src="{% static 'imagenes/pinzas.webp' %}" alt="Pinzas">
+<h3>Pinzas</h3>
+<p>Para sujetar prendas en los tendederos.</p>
+</article>
+
+</div>
+
+<div class="boton-productos">
+<a href="{% url 'productos' %}">Ver todos los productos</a>
+</div>
+
+</main>
+
+<!-- FOOTER -->
+<footer class="footer">
+<p>© 2026 Comercio Albino</p>
+<p>Variedad y novedades para tu día a día</p>
+<p>Ciudad Mante, Tamaulipas</p>
+<p>Contacto: comercioalbino@gmail.com</p>
+</footer>
+
+<!-- SCRIPT CARRUSEL -->
+<script>
+
+let indice = 0;
+const slides = document.querySelectorAll(".slide");
+
+function mostrarSlide(){
+slides.forEach(slide => slide.classList.remove("activo"));
+slides[indice].classList.add("activo");
+}
+
+function moverSlide(direccion){
+
+indice += direccion;
+
+if(indice < 0){
+indice = slides.length - 1;
+}
+
+if(indice >= slides.length){
+indice = 0;
+}
+
+mostrarSlide();
+}
+
+setInterval(() => {
+moverSlide(1);
+}, 4000);
+</script>
+
+<script>
+let usuario = localStorage.getItem("usuario");
+
+let menu = document.querySelector(".menu");
+
+if(usuario){
+    let linkSesion = document.querySelector("a[href*='sesion']");
+    
+    if(linkSesion){
+        linkSesion.textContent = "Mi Perfil";
+        linkSesion.href = "{% url 'perfil' %}";
+    }
+}
+</script>
+{% include 'whatsapp.html' %}
+</body>
+</html>
